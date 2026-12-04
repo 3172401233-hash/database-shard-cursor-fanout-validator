@@ -1,0 +1,49 @@
+{
+  "name": "cursor-timeout-stale-reconnect",
+  "description": "Shard A cursor times out at offset 3; reconnect returns the stale position offset 1 and replays a1/a2/a3. Shard B has already read b2. The naive merge emits duplicates and out-of-order rows; the reconciled coordinator seeks to the checkpoint and merges the total order.",
+  "sortKey": "ts",
+  "direction": "asc",
+  "shards": [
+    {
+      "id": "shard-a",
+      "snapshot": "snap-a-1",
+      "cursor": "cur-a:3",
+      "cursorOffset": 3,
+      "rows": [
+        { "id": "a0", "ts": 100, "tie": "a0" },
+        { "id": "a1", "ts": 101, "tie": "a1" },
+        { "id": "a2", "ts": 102, "tie": "a2" },
+        { "id": "a3", "ts": 103, "tie": "a3" },
+        { "id": "a4", "ts": 104, "tie": "a4" },
+        { "id": "a5", "ts": 105, "tie": "a5" }
+      ],
+      "readRows": ["a0", "a1", "a2"],
+      "deliveredRows": ["a0", "a1", "a2"],
+      "events": [
+        { "type": "timeout", "phase": "fetch", "call": 4, "message": "fetching row at offset 3 timed out" },
+        {
+          "type": "reconnect",
+          "returnsCursor": "cur-a:1",
+          "returnsOffset": 1,
+          "replayedRows": ["a1", "a2", "a3"],
+          "message": "reconnect restored an old cursor position and re-sent the replay window"
+        }
+      ]
+    },
+    {
+      "id": "shard-b",
+      "snapshot": "snap-b-1",
+      "cursor": "cur-b:3",
+      "cursorOffset": 3,
+      "rows": [
+        { "id": "b0", "ts": 100, "tie": "b0" },
+        { "id": "b1", "ts": 102, "tie": "b1" },
+        { "id": "b2", "ts": 104, "tie": "b2" },
+        { "id": "b3", "ts": 106, "tie": "b3" }
+      ],
+      "readRows": ["b0", "b1", "b2"],
+      "deliveredRows": ["b0", "b1"],
+      "events": []
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "name": "duplicate-sort-keys-across-shards",
+  "description": "Multiple shards share identical sort-key values. The merge uses the total tie-break (sortKey, tie, id, shard) so equal keys stay deterministic and never duplicate or reorder.",
+  "sortKey": "ts",
+  "direction": "asc",
+  "shards": [
+    {
+      "id": "shard-x",
+      "snapshot": "snap-x-1",
+      "cursor": "cur-x:3",
+      "cursorOffset": 3,
+      "rows": [
+        { "id": "x2", "ts": 300, "tie": "x2" },
+        { "id": "x0", "ts": 100, "tie": "x0" },
+        { "id": "x1", "ts": 100, "tie": "x1" }
+      ],
+      "readRows": ["x0", "x1", "x2"],
+      "deliveredRows": ["x0", "x1", "x2"],
+      "events": []
+    },
+    {
+      "id": "shard-y",
+      "snapshot": "snap-y-1",
+      "cursor": "cur-y:2",
+      "cursorOffset": 2,
+      "rows": [
+        { "id": "y0", "ts": 100, "tie": "y0" },
+        { "id": "y1", "ts": 200, "tie": "y1" }
+      ],
+      "readRows": ["y0", "y1"],
+      "deliveredRows": ["y0", "y1"],
+      "events": []
+    },
+    {
+      "id": "shard-z",
+      "snapshot": "snap-z-1",
+      "cursor": "cur-z:2",
+      "cursorOffset": 2,
+      "rows": [
+        { "id": "z0", "ts": 100, "tie": "z0" },
+        { "id": "z1", "ts": 200, "tie": "z1" }
+      ],
+      "readRows": ["z0", "z1"],
+      "deliveredRows": ["z0", "z1"],
+      "events": []
+    }
+  ]
+}

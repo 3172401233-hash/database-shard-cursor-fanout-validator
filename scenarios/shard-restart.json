@@ -1,0 +1,48 @@
+{
+  "name": "shard-restart-snapshot-loss",
+  "description": "Shard A restarts after r0 was merged; its new snapshot snap-a-2 no longer contains r1 (ts=20). The old cursor is invalidated, recovery seeks after the r0 key boundary on the new snapshot, and the validator reports r1 as a missing row requiring REPAIR_GAP.",
+  "sortKey": "ts",
+  "direction": "asc",
+  "shards": [
+    {
+      "id": "shard-a",
+      "snapshot": "snap-a-1",
+      "cursor": "cur-a:1",
+      "cursorOffset": 1,
+      "rows": [
+        { "id": "r0", "ts": 10, "tie": "r0" },
+        { "id": "r1", "ts": 20, "tie": "r1" },
+        { "id": "r2", "ts": 30, "tie": "r2" },
+        { "id": "r3", "ts": 40, "tie": "r3" }
+      ],
+      "readRows": ["r0"],
+      "deliveredRows": ["r0"],
+      "events": [
+        {
+          "type": "restart",
+          "call": 2,
+          "newSnapshot": "snap-a-2",
+          "rows": [
+            { "id": "r0", "ts": 10, "tie": "r0" },
+            { "id": "r2", "ts": 30, "tie": "r2" },
+            { "id": "r3", "ts": 40, "tie": "r3" }
+          ],
+          "message": "shard process restarted; cursor registry lost; r1 absent from the rebuilt snapshot"
+        }
+      ]
+    },
+    {
+      "id": "shard-b",
+      "snapshot": "snap-b-1",
+      "cursor": "cur-b:2",
+      "cursorOffset": 2,
+      "rows": [
+        { "id": "b0", "ts": 15, "tie": "b0" },
+        { "id": "b1", "ts": 35, "tie": "b1" }
+      ],
+      "readRows": ["b0", "b1"],
+      "deliveredRows": ["b0"],
+      "events": []
+    }
+  ]
+}
